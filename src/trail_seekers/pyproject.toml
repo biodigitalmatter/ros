@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "trail-seekers"
+requires-python = ">=3.11"
+dependencies = [
+    "click",
+    "compas",
+    "openvdb",
+]
+dynamic = ["version"]
+
+[project.scripts]
+trail-seekers = "trail_seekers.cli:cli"
+
+[tool.setuptools.dynamic]
+version = {attr = "trail_seekers.__version__"}

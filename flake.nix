@@ -243,7 +243,6 @@
               pythonPackages = final.python3Packages;
             };
 
-            python3Packages = final.python3.pkgs;
             pythonPackagesExtensions = prev.pythonPackagesExtensions ++ [
               (pyFinal: _pyPrev: {
                 open3d = pyFinal.callPackage ./nix/packages/open3d/python.nix {
@@ -254,6 +253,7 @@
                 openvdb = pyFinal.callPackage ./nix/packages/openvdb/python.nix {
                   inherit (final) openvdb;
                 };
+                trail-seekers = pyFinal.callPackage ./nix/packages/trail-seekers/package.nix { };
               })
             ];
           };
@@ -449,11 +449,12 @@
             packages = builtins.intersectAttrs (import localRosPkgsOverlayPath pkgs null null) rosPkgScope // {
               open3d = pkgs.open3d;
 
-              open3d-python = pkgs.python3Packages.open3d;
+              open3d-python = pkgs.python3.pkgs.open3d;
 
-              open3d-python-cuda = pkgs.python3Packages.open3d.override {
+              open3d-python-cuda = pkgs.python3.pkgs.open3d.override {
                 withCuda = true;
               };
+              trail-seekers = pkgs.python3.pkgs.trail-seekers;
             };
 
             treefmt = {
