@@ -243,12 +243,16 @@
               pythonPackages = final.python3Packages;
             };
 
+            python3Packages = final.python3.pkgs;
             pythonPackagesExtensions = prev.pythonPackagesExtensions ++ [
               (pyFinal: _pyPrev: {
                 open3d = pyFinal.callPackage ./nix/packages/open3d/python.nix {
                   open3d = final.open3d.override {
                     pythonPackages = pyFinal;
                   };
+                };
+                openvdb = pyFinal.callPackage ./nix/packages/openvdb/python.nix {
+                  inherit (final) openvdb;
                 };
               })
             ];
