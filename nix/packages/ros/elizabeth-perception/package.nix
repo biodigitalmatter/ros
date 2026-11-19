@@ -6,6 +6,7 @@
   depth-image-proc,
   # depthai
   elizabeth-perception-filters,
+  image-transport-plugins,
   realsense2-camera,
   realsense2-description,
   xacro,
@@ -24,6 +25,7 @@ buildRosPackage {
       depth-image-proc
       # depthai
       elizabeth-perception-filters
+      image-transport-plugins
       realsense2-camera
       realsense2-description
       robot-state-publisher

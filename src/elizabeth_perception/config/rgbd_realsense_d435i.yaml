@@ -32,7 +32,9 @@
         image_raw:
           enable_pub_plugins:
             - image_transport/raw
+            - image_transport/compressed
       depth:
         image_rect_raw:
           enable_pub_plugins:
             - image_transport/raw
+            - image_transport/compressedDepth
