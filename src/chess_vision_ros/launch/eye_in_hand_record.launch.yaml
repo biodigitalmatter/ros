@@ -1,10 +1,13 @@
 launch:
   - arg:
       name: robot_namespace
-      default: elizabeth
+      default: /elizabeth
   - arg:
       name: camera_name
       default: extruder_d405
+  - arg:
+      name: camera_namespace
+      default: $(var robot_namespace)/rgbd/$(var camera_name)
   - arg:
       name: board_name
       default: large
@@ -30,10 +33,9 @@ launch:
       pkg: chess_vision_ros
       exec: detection_tf2_broadcaster
       name: detection_tf2_broadcaster
-      namespace: $(var robot_namespace)/rgbd/$(var camera_name)/color
+      namespace: $(var camera_namespace)/color
       param:
         - name: child_frame_id
           value: $(var target_frame)
   - executable:
-      cmd: >-
-        ros2 bag record --output $(var bag_path) /tf /tf_static /$(var robot_namespace)/rgbd/$(var camera_name)/color/camera_info $(if $(var record_images) /$(var robot_namespace)/rgbd/$(var camera_name)/color/charuco_markers) /$(var robot_namespace)/rgbd/$(var camera_name)/color/charuco_detection
+      cmd: ros2 bag record --output $(var bag_path) /tf /tf_static $(var camera_namespace)/color/camera_info $(if $(var record_images) $(var camera_namespace)/color/charuco_markers) $(var camera_namespace)/color/charuco_detection
