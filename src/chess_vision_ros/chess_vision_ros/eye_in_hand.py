@@ -1,9 +1,11 @@
 import math
+from collections.abc import Collection
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from typing import Self
 
 import numpy as np
+from chess_vision_ros_interfaces.msg import CharucoDetection as CharucoDetectionMsg
 from compas.data import Data
 from compas.geometry import Transformation
 from tf2_ros import ExtrapolationException  # ty:ignore[unresolved-import]
@@ -15,6 +17,7 @@ from chess_vision.eye_in_hand import (
     calibrate_eye_in_hand,
 )
 from chess_vision_ros.bag import BagReader
+from chess_vision_ros.conversions import transformation_from_pose
 from chess_vision_ros.tf import BagTransformBuffer
 
 
@@ -164,64 +167,59 @@ def _poses_differ_p(
     return translation >= min_translation or abs(angle) >= min_rotation
 
 
-def eye_in_hand_samples_from_bag(
+def eye_in_hand_observations_from_detection_msg_in_bag(
     bag: BagReader,
-    config: EyeInHandConfig,
-) -> list[EyeInHandSample]:
+    detection_topic: str,
+    base_frame: str,
+    gripper_frame: str,
+) -> list[EyeInHandObservation]:
     tf = BagTransformBuffer(bag)
 
-    samples: list[EyeInHandSample] = []
+    observations: list[EyeInHandObservation] = []
 
-    for target in tf.transforms(
-        config.camera_frame,
-        config.target_frame,
-    ):
+    for item in bag.messages((detection_topic,)):
+        message = item.message
+        assert isinstance(message, CharucoDetectionMsg)
+
+        target2cam = transformation_from_pose(message.pose)
+
+        timestamp_ns = (
+            message.header.stamp.sec * 1_000_000_000 + message.header.stamp.nanosec
+        )
+
         try:
-            gripper2base = tf.lookup_transform(
-                config.base_frame,
-                config.gripper_frame,
-                target.timestamp_ns,
-            )
+            gripper2base = tf.lookup_transform(base_frame, gripper_frame, timestamp_ns)
         except ExtrapolationException:
             continue
 
-        sample = EyeInHandSample(
-            gripper2base=gripper2base, target2cam=target.transformation
+        observations.append(
+            EyeInHandObservation(
+                timestamp_ns,
+                gripper2base,
+                target2cam,
+                message.marker_count,
+                message.corner_count,
+                message.reprojection_error_px,
+            )
         )
 
-        if len(samples) > 0 and not _poses_differ_p(
-            samples[-1].gripper2base,
-            sample.gripper2base,
-            config.min_translation,
-            config.min_rotation,
-        ):
-            continue
-
-        samples.append(sample)
-
-    return samples
-
-
-def calibrate_eye_in_hand_from_bag(
-    bag: BagReader, config: EyeInHandConfig
-) -> EyeInHandResult:
-    samples = eye_in_hand_samples_from_bag(bag, config)
-
-    return calibrate_eye_in_hand(samples, method=config.method)
+    return observations
 
 
 def eye_in_hand_quality(
-    samples: list[EyeInHandSample], result: EyeInHandResult
+    observations: Collection[EyeInHandObservation], result: EyeInHandResult
 ) -> EyeInHandQuality:
-    if len(samples) == 0:
+    sample_count = len(observations)
+
+    if sample_count < 1:
         raise ValueError(
-            "At least one sample is required to evaluate calibration quality"
+            "At least one observation is required to evaluate calibration quality"
         )
 
-    target2base = [
-        sample.gripper2base * result.cam2gripper * sample.target2cam
-        for sample in samples
+    target2base: list[Transformation] = [
+        o.gripper2base * result.cam2gripper * o.target2cam for o in observations
     ]
+
     positions = np.asarray(
         [transformation.translation_vector for transformation in target2base],
         dtype=np.float64,
@@ -239,3 +237,28 @@ def eye_in_hand_quality(
         p95_mm=float(np.percentile(errors, 95) * 1000),
         maximum_mm=float(errors.max() * 1000),
     )
+
+
+# FIXME: remove
+def eye_in_hand_samples_from_bag(bag: BagReader, config: EyeInHandConfig):
+    raise NotImplementedError()
+
+
+# FIXME: Add detection_topic from config
+def calibrate_eye_in_hand_from_bag(
+    bag: BagReader,
+    config: EyeInHandConfig,
+) -> EyeInHandCalibration:
+    observations = eye_in_hand_observations_from_detection_msg_in_bag(
+        bag,
+        "detection_topic",
+        config.base_frame,
+        config.gripper_frame,
+    )
+
+    # FIXME: Put back filtering
+    samples = [o.to_eye_in_hand_sample() for o in observations]
+    result = calibrate_eye_in_hand(samples, method=config.method)
+    quality = eye_in_hand_quality(observations, result)
+
+    return EyeInHandCalibration(config, len(samples), result, quality)

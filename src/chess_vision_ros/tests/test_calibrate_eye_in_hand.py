@@ -64,5 +64,8 @@ def test_quality_rejects_empty_samples() -> None:
 
     result = EyeInHandResult(Transformation(), HandEyeMethod.TSAI)
 
-    with pytest.raises(ValueError, match="At least one sample"):
+    with pytest.raises(
+        ValueError,
+        match="At least one observation is required to evaluate calibration quality",
+    ):
         eye_in_hand_quality([], result)

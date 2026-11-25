@@ -3,13 +3,11 @@ from pathlib import Path
 
 import click
 
-from chess_vision.eye_in_hand import HandEyeMethod, calibrate_eye_in_hand
+from chess_vision.eye_in_hand import HandEyeMethod
 from chess_vision_ros.bag import BagReader
 from chess_vision_ros.eye_in_hand import (
-    EyeInHandCalibration,
     EyeInHandConfig,
-    eye_in_hand_quality,
-    eye_in_hand_samples_from_bag,
+    calibrate_eye_in_hand_from_bag,
 )
 
 
@@ -76,20 +74,14 @@ def main(
     )
 
     try:
-        samples = eye_in_hand_samples_from_bag(BagReader(bag), config)
-        result = calibrate_eye_in_hand(samples, method=config.method)
-        quality = eye_in_hand_quality(samples, result)
-        calibration = EyeInHandCalibration(
-            config=config,
-            sample_count=len(samples),
-            result=result,
-            quality=quality,
-        )
+        calibration = calibrate_eye_in_hand_from_bag(BagReader(bag), config)
         calibration.to_json(str(output), pretty=True, minimal=True)
     except (OSError, RuntimeError, ValueError) as error:
         raise click.ClickException(str(error)) from error
 
-    click.echo(f"Used {len(samples)} samples")
+    quality = calibration.quality
+    result = calibration.result
+
     click.echo(f"Method: {result.method.name}")
     click.echo(f"Target consistency RMS: {quality.rms_mm:.2f} mm")
     click.echo(f"Target consistency p95: {quality.p95_mm:.2f} mm")
