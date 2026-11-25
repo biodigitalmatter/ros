@@ -44,12 +44,9 @@ for sample in samples[::500]:
     print("target2cam:")
     print(sample.target2cam)
 
-try:
-    result = calibrate_eye_in_hand_from_bag(bag, config).result
+result = calibrate_eye_in_hand_from_bag(bag, config).result
 
-    print("cam2gripper")
-    print(result.cam2gripper)
-    print(result.cam2gripper.translation_vector)
-    print(result.cam2gripper.rotation.quaternion)
-except NotImplementedError:
-    pass
+print("cam2gripper")
+print(result.cam2gripper)
+print(result.cam2gripper.translation_vector)
+print(result.cam2gripper.rotation.quaternion)

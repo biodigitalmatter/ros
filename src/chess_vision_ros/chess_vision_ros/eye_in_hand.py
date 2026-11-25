@@ -31,6 +31,10 @@ class EyeInHandConfig(Data):
     min_translation: float = 0.02
     min_rotation: float = math.radians(5)
 
+    min_corner_count: int = 3
+    min_marker_count: int = 5
+    max_reprojection_error_px: float = 1.0
+
     def __post_init__(self) -> None:
         super().__init__()
 
@@ -43,6 +47,9 @@ class EyeInHandConfig(Data):
             "detection_topic": self.detection_topic,
             "min_translation": self.min_translation,
             "min_rotation": self.min_rotation,
+            "min_corner_count": self.min_corner_count,
+            "min_marker_count": self.min_marker_count,
+            "max_reprojection_error_px": self.max_reprojection_error_px,
         }
 
     @classmethod
@@ -54,6 +61,9 @@ class EyeInHandConfig(Data):
             detection_topic=data["detection_topic"],  # ty:ignore[invalid-argument-type]
             min_translation=data["min_translation"],  # ty:ignore[invalid-argument-type]
             min_rotation=data["min_rotation"],  # ty:ignore[invalid-argument-type]
+            min_corner_count=data["min_corner_count"],  # ty:ignore[invalid-argument-type]
+            min_marker_count=data["min_marker_count"],  # ty:ignore[invalid-argument-type]
+            max_reprojection_error_px=data["max_reprojection_error_px"],  # ty:ignore[invalid-argument-type]
         )
 
 
@@ -128,7 +138,7 @@ class EyeInHandCalibration(Data):
 
     def info(self):
         return f"""
-Sample count: {self.quality.sample_count}
+Calibration based on {self.quality.sample_count} samples
 Method: {self.result.method.name}
 Target consistency RMS: {self.quality.rms_mm:.2f} mm
 Target consistency p95: {self.quality.p95_mm:.2f} mm
@@ -148,20 +158,6 @@ class EyeInHandObservation:
 
     def to_eye_in_hand_sample(self) -> EyeInHandSample:
         return EyeInHandSample(self.gripper2base, self.target2cam)
-
-
-def _poses_differ_p(
-    previous: Transformation,
-    current: Transformation,
-    min_translation: float,
-    min_rotation: float,
-) -> bool:
-    delta: Transformation = previous.inverse() * current
-
-    translation = delta.translation_vector.length
-    _, angle = delta.rotation.axis_and_angle
-
-    return translation >= min_translation or abs(angle) >= min_rotation
 
 
 def eye_in_hand_observations_from_detection_msg_in_bag(
@@ -201,6 +197,62 @@ def eye_in_hand_observations_from_detection_msg_in_bag(
         )
 
     return observations
+
+
+def detection_quality_predicate(
+    observation: EyeInHandObservation, config: EyeInHandConfig
+) -> bool:
+    return (
+        observation.corner_count >= config.min_corner_count
+        and observation.marker_count >= config.min_marker_count
+        and observation.reprojection_error_px <= config.max_reprojection_error_px
+    )
+
+
+def poses_differ_predicate(
+    previous: Transformation,
+    current: Transformation,
+    min_translation: float,
+    min_rotation: float,
+) -> bool:
+    delta: Transformation = previous.inverse() * current
+
+    translation = delta.translation_vector.length
+    _, angle = delta.rotation.axis_and_angle
+
+    return translation >= min_translation or abs(angle) >= min_rotation
+
+
+def observation_gripper2base_poses_differ_predicate(
+    previous: EyeInHandObservation,
+    current: EyeInHandObservation,
+    config: EyeInHandConfig,
+) -> bool:
+    return poses_differ_predicate(
+        previous.gripper2base,
+        current.gripper2base,
+        config.min_translation,
+        config.min_rotation,
+    )
+
+
+def filter_eye_in_hand_observations(
+    observations: Collection[EyeInHandObservation], config: EyeInHandConfig
+) -> list[EyeInHandObservation]:
+    results: list[EyeInHandObservation] = []
+
+    detection_quality_filtered = (
+        o for o in observations if detection_quality_predicate(o, config)
+    )
+
+    # can't make this a list comprehension because it's stateful
+    for observation in detection_quality_filtered:
+        if len(results) < 1 or observation_gripper2base_poses_differ_predicate(
+            results[-1], observation, config
+        ):
+            results.append(observation)
+
+    return results
 
 
 def eye_in_hand_quality(
@@ -248,9 +300,11 @@ def calibrate_eye_in_hand_from_bag(
         config.gripper_frame,
     )
 
-    # FIXME: Put back filtering
-    samples = [o.to_eye_in_hand_sample() for o in observations]
+    filtered = filter_eye_in_hand_observations(observations, config)
+
+    samples = [o.to_eye_in_hand_sample() for o in filtered]
+
     result = calibrate_eye_in_hand(samples, method=config.method)
-    quality = eye_in_hand_quality(observations, result)
+    quality = eye_in_hand_quality(filtered, result)
 
     return EyeInHandCalibration(config, result, quality)
