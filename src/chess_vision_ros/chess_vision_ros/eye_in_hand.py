@@ -135,6 +135,21 @@ class EyeInHandCalibration(Data):
         )
 
 
+@dataclass(frozen=True)
+class EyeInHandObservation:
+    """Like CharucoDetection but with gripper2base, for filtering."""
+
+    timestamp_ns: int
+    gripper2base: Transformation
+    target2cam: Transformation
+    marker_count: int
+    corner_count: int
+    reprojection_error_px: float
+
+    def to_eye_in_hand_sample(self) -> EyeInHandSample:
+        return EyeInHandSample(self.gripper2base, self.target2cam)
+
+
 def _poses_differ_p(
     previous: Transformation,
     current: Transformation,
