@@ -1,7 +1,6 @@
 import math
 from collections.abc import Collection
 from dataclasses import dataclass
-from datetime import datetime, timezone
 from typing import Self
 
 import numpy as np
@@ -95,32 +94,25 @@ class EyeInHandQuality(Data):
         )
 
 
+@dataclass()
 class EyeInHandCalibration(Data):
-    def __init__(
-        self,
-        config: EyeInHandConfig,
-        sample_count: int,
-        result: EyeInHandResult,
-        quality: EyeInHandQuality,
-        generated_at: datetime | None = None,
-    ):
+    config: EyeInHandConfig
+    sample_count: int
+    result: EyeInHandResult
+    quality: EyeInHandQuality
+
+    def __post_init__(self) -> None:
         super().__init__()
-        if config.method != result.method:
+
+        if self.config.method != self.result.method:
             raise ValueError(
-                f"Config method {config.method.name} does not match "
-                f"result method {result.method.name}"
+                f"Config method {self.config.method.name} does not match "
+                f"result method {self.result.method.name}"
             )
-        self.config = config
-        self.sample_count = sample_count
-        self.result = result
-        self.quality = quality
-        self.generated_at = generated_at or datetime.now(timezone.utc)
 
     @property
     def __data__(self) -> dict:
         return {
-            "version": 1,
-            "generated_at": self.generated_at.isoformat(),
             "config": self.config,
             "sample_count": self.sample_count,
             "result": self.result,
@@ -134,8 +126,15 @@ class EyeInHandCalibration(Data):
             sample_count=data["sample_count"],
             result=data["result"],
             quality=data["quality"],
-            generated_at=datetime.fromisoformat(data["generated_at"]),
         )
+
+    def info(self):
+        return f"""
+Sample count: {self.sample_count}
+Method: {self.result.method.name}
+Target consistency RMS: {self.quality.rms_mm:.2f} mm
+Target consistency p95: {self.quality.p95_mm:.2f} mm
+        """
 
 
 @dataclass(frozen=True)

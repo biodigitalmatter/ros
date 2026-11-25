@@ -1,5 +1,3 @@
-from datetime import datetime, timezone
-
 import numpy as np
 import pytest
 from click.testing import CliRunner
@@ -30,14 +28,12 @@ def test_calibration_compas_json_roundtrip() -> None:
         p95_mm=6.0,
         maximum_mm=7.0,
     )
-    generated_at = datetime(2026, 11, 10, 12, 0, tzinfo=timezone.utc)
 
     calibration = EyeInHandCalibration(
         config=EyeInHandConfig(method=HandEyeMethod.PARK),
         sample_count=12,
         result=result,
         quality=quality,
-        generated_at=generated_at,
     )
     loaded = EyeInHandCalibration.from_jsonstring(calibration.to_jsonstring())
 
@@ -46,7 +42,6 @@ def test_calibration_compas_json_roundtrip() -> None:
     assert loaded.result.method is HandEyeMethod.PARK
     assert np.allclose(loaded.result.cam2gripper.matrix, transformation.matrix)
     assert loaded.quality == quality
-    assert loaded.generated_at == generated_at
 
 
 def test_cli_rejects_unknown_method(tmp_path) -> None:
