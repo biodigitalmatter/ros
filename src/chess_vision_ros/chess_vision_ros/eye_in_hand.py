@@ -24,9 +24,9 @@ from chess_vision_ros.tf import BagTransformBuffer
 class EyeInHandConfig(Data):
     base_frame: str = "base_link"
     gripper_frame: str = "tool0"
-    camera_frame: str = "camera_color_optical_frame"
-    target_frame: str = "charuco"
     method: HandEyeMethod = HandEyeMethod.TSAI
+
+    detection_topic: str = "charuco_detection"
 
     min_translation: float = 0.02
     min_rotation: float = math.radians(5)
@@ -39,9 +39,8 @@ class EyeInHandConfig(Data):
         return {
             "base_frame": self.base_frame,
             "gripper_frame": self.gripper_frame,
-            "camera_frame": self.camera_frame,
-            "target_frame": self.target_frame,
             "method": self.method.name,
+            "detection_topic": self.detection_topic,
             "min_translation": self.min_translation,
             "min_rotation": self.min_rotation,
         }
@@ -51,9 +50,8 @@ class EyeInHandConfig(Data):
         return cls(
             base_frame=data["base_frame"],  # ty:ignore[invalid-argument-type]
             gripper_frame=data["gripper_frame"],  # ty:ignore[invalid-argument-type]
-            camera_frame=data["camera_frame"],  # ty:ignore[invalid-argument-type]
-            target_frame=data["target_frame"],  # ty:ignore[invalid-argument-type]
             method=HandEyeMethod[data["method"]],  # ty:ignore[invalid-argument-type]
+            detection_topic=data["detection_topic"],  # ty:ignore[invalid-argument-type]
             min_translation=data["min_translation"],  # ty:ignore[invalid-argument-type]
             min_rotation=data["min_rotation"],  # ty:ignore[invalid-argument-type]
         )
@@ -238,19 +236,13 @@ def eye_in_hand_quality(
     )
 
 
-# FIXME: remove
-def eye_in_hand_samples_from_bag(bag: BagReader, config: EyeInHandConfig):
-    raise NotImplementedError()
-
-
-# FIXME: Add detection_topic from config
 def calibrate_eye_in_hand_from_bag(
     bag: BagReader,
     config: EyeInHandConfig,
 ) -> EyeInHandCalibration:
     observations = eye_in_hand_observations_from_detection_msg_in_bag(
         bag,
-        "detection_topic",
+        config.detection_topic,
         config.base_frame,
         config.gripper_frame,
     )

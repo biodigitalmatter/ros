@@ -6,7 +6,7 @@ from chess_vision.eye_in_hand import HandEyeMethod, calibrate_eye_in_hand
 from chess_vision_ros.bag import BagReader
 from chess_vision_ros.eye_in_hand import (
     EyeInHandConfig,
-    eye_in_hand_samples_from_bag,
+    eye_in_hand_observations_from_detection_msg_in_bag,
 )
 
 HERE = Path(__file__).parent
@@ -21,11 +21,14 @@ def main() -> None:
     config = EyeInHandConfig(
         base_frame="map",
         gripper_frame="tool0",
-        camera_frame="extruder_d405_color_optical_frame",
-        target_frame="charuco_board",
+        detection_topic="/elizabeth/rgbd/color/charuco_detection",
     )
 
-    samples = eye_in_hand_samples_from_bag(bag, config)
+    observations = eye_in_hand_observations_from_detection_msg_in_bag(
+        bag, config.detection_topic, config.base_frame, config.gripper_frame
+    )
+
+    samples = [o.to_eye_in_hand_sample() for o in observations]
 
     print(f"Using {len(samples)} samples")
     print()

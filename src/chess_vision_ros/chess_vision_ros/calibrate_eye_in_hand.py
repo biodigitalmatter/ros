@@ -25,12 +25,6 @@ from chess_vision_ros.eye_in_hand import (
 @click.option("--base-frame", default="map", show_default=True)
 @click.option("--gripper-frame", default="tool0", show_default=True)
 @click.option(
-    "--camera-frame",
-    default="extruder_d405_color_optical_frame",
-    show_default=True,
-)
-@click.option("--target-frame", default="charuco_board", show_default=True)
-@click.option(
     "--method",
     type=click.Choice(
         [method.name.lower() for method in HandEyeMethod], case_sensitive=False
@@ -49,8 +43,6 @@ def main(
     output: Path,
     base_frame: str,
     gripper_frame: str,
-    camera_frame: str,
-    target_frame: str,
     method: str,
     min_translation: float,
     min_rotation_deg: float,
@@ -66,8 +58,6 @@ def main(
     config = EyeInHandConfig(
         base_frame=base_frame,
         gripper_frame=gripper_frame,
-        camera_frame=camera_frame,
-        target_frame=target_frame,
         method=HandEyeMethod[method.upper()],
         min_translation=min_translation,
         min_rotation=math.radians(min_rotation_deg),
