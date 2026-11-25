@@ -65,11 +65,17 @@ class DetectionTf2BroadCaster(Node):
 
         self.logger = self.get_logger()
 
+        child_frame_id = (
+            self.get_parameter("child_frame_id").get_parameter_value().string_value
+        )
+
         self.logger.info(
-            "Node started, will publish detections with TF child_frame_id from node parameter child_frame_id."
+            f"Node started, will publish detections with TF {child_frame_id=}"
         )
 
     def callback(self, msg: CharucoDetectionMsg):
+        self.logger.debug(f"First transform received, {msg=}", once=True)
+
         T = TransformStamped()
 
         T.header = msg.header
