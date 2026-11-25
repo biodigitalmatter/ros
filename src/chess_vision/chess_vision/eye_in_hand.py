@@ -1,7 +1,7 @@
 import dataclasses
 import enum
-import typing
 from collections.abc import Sequence
+from typing import Self
 
 import cv2 as cv
 from compas.data import Data
@@ -53,7 +53,7 @@ class EyeInHandResult(Data):
         }
 
     @classmethod
-    def __from_data__(cls, data: dict) -> typing.Self:
+    def __from_data__(cls, data: dict) -> Self:
         return cls(
             cam2gripper=data["cam2gripper"],
             method=HandEyeMethod[data["method"]],

@@ -1,6 +1,7 @@
 import math
 from dataclasses import dataclass
 from datetime import datetime, timezone
+from typing import Self
 
 import numpy as np
 from compas.data import Data
@@ -44,22 +45,22 @@ class EyeInHandConfig(Data):
         }
 
     @classmethod
-    def __from_data__(cls, data: dict[str, str | float]) -> "EyeInHandConfig":
+    def __from_data__(cls, data: dict[str, str | float]) -> Self:
         return cls(
-            base_frame=data["base_frame"],
-            gripper_frame=data["gripper_frame"],
-            camera_frame=data["camera_frame"],
-            target_frame=data["target_frame"],
-            method=HandEyeMethod[data["method"]],
-            min_translation=data["min_translation"],
-            min_rotation=data["min_rotation"],
+            base_frame=data["base_frame"],  # ty:ignore[invalid-argument-type]
+            gripper_frame=data["gripper_frame"],  # ty:ignore[invalid-argument-type]
+            camera_frame=data["camera_frame"],  # ty:ignore[invalid-argument-type]
+            target_frame=data["target_frame"],  # ty:ignore[invalid-argument-type]
+            method=HandEyeMethod[data["method"]],  # ty:ignore[invalid-argument-type]
+            min_translation=data["min_translation"],  # ty:ignore[invalid-argument-type]
+            min_rotation=data["min_rotation"],  # ty:ignore[invalid-argument-type]
         )
 
 
 @dataclass
 class EyeInHandQuality(Data):
-    target_center_m: tuple[float, float, float]
-    target_std_mm: tuple[float, float, float]
+    target_center_m: tuple[float, ...]
+    target_std_mm: tuple[float, ...]
     rms_mm: float
     median_mm: float
     p95_mm: float
@@ -80,7 +81,7 @@ class EyeInHandQuality(Data):
         }
 
     @classmethod
-    def __from_data__(cls, data: dict) -> "EyeInHandQuality":
+    def __from_data__(cls, data: dict) -> Self:
         return cls(
             target_center_m=tuple(data["target_center_m"]),
             target_std_mm=tuple(data["target_std_mm"]),
@@ -124,7 +125,7 @@ class EyeInHandCalibration(Data):
         }
 
     @classmethod
-    def __from_data__(cls, data: dict) -> "EyeInHandCalibration":
+    def __from_data__(cls, data: dict) -> Self:
         return cls(
             config=data["config"],
             sample_count=data["sample_count"],
@@ -140,7 +141,7 @@ def _poses_differ_p(
     min_translation: float,
     min_rotation: float,
 ) -> bool:
-    delta = previous.inverse() * current
+    delta: Transformation = previous.inverse() * current
 
     translation = delta.translation_vector.length
     _, angle = delta.rotation.axis_and_angle
