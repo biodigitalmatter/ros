@@ -3,7 +3,8 @@ import math
 import pytest
 from compas.geometry import Rotation, Transformation, Translation, Vector
 
-from chess_vision_ros.eye_in_hand import _poses_differ_p
+from chess_vision.eye_in_hand import EyeInHandResult, HandEyeMethod
+from chess_vision_ros.eye_in_hand import _poses_differ_p, eye_in_hand_quality
 
 
 @pytest.mark.parametrize(
@@ -94,3 +95,11 @@ def test_poses_differ_p(
         )
         is expected
     )
+
+
+def test_eye_in_hand_quality_rejects_empty_observations() -> None:
+
+    result = EyeInHandResult(Transformation(), HandEyeMethod.TSAI)
+
+    with pytest.raises(ValueError, match="At least one observation"):
+        eye_in_hand_quality([], result)
