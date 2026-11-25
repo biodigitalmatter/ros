@@ -63,6 +63,21 @@ def transform_from_pose(pose: Pose) -> Transform:
     return T
 
 
+def transformation_from_pose(pose: Pose) -> Transformation:
+    Tr = Translation.from_vector((pose.position.x, pose.position.y, pose.position.z))
+
+    R = Rotation.from_quaternion(
+        (
+            pose.orientation.w,
+            pose.orientation.x,
+            pose.orientation.y,
+            pose.orientation.z,
+        )
+    )
+
+    return Tr * R
+
+
 def ros_msg_from_charuco_detection(
     detection: ChArUcoDetectionPyObj,
 ) -> CharucoDetectionMsg:

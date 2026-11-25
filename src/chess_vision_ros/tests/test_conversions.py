@@ -8,6 +8,7 @@ from geometry_msgs.msg import Pose, Transform
 from chess_vision_ros.conversions import (
     pose_from_transformation,
     transform_from_pose,
+    transformation_from_pose,
     transformation_from_transform,
 )
 
@@ -181,6 +182,28 @@ def test_transform_from_pose():
         assert expected_transform == transform_from_pose(pose)
 
 
+def test_transformation_from_pose():
+    for _ in range(10):
+        x, y, z = random_vector() * 100
+        qw, qx, qy, qz = random_rotation().quaternion
+
+        pose = Pose()
+        pose.position.x = x
+        pose.position.y = y
+        pose.position.z = z
+
+        pose.orientation.w = qw
+        pose.orientation.x = qx
+        pose.orientation.y = qy
+        pose.orientation.z = qz
+
+        expected_transformation = Translation.from_vector(
+            (x, y, z)
+        ) * Rotation.from_quaternion((qw, qx, qy, qz))
+
+        assert expected_transformation == transformation_from_pose(pose)
+
+
 def test_roundtrip_transformation_transform_pose():
     for _ in range(10):
         transformation = random_transformation()
@@ -188,3 +211,4 @@ def test_roundtrip_transformation_transform_pose():
         transform = transform_from_pose(pose)
 
         assert transformation == transformation_from_transform(transform)
+        assert transformation == transformation_from_pose(pose)
