@@ -65,6 +65,7 @@ class EyeInHandQuality(Data):
     median_mm: float
     p95_mm: float
     maximum_mm: float
+    sample_count: int
 
     def __post_init__(self) -> None:
         super().__init__()
@@ -78,6 +79,7 @@ class EyeInHandQuality(Data):
             "median_mm": self.median_mm,
             "p95_mm": self.p95_mm,
             "maximum_mm": self.maximum_mm,
+            "sample_count": self.sample_count,
         }
 
     @classmethod
@@ -89,13 +91,13 @@ class EyeInHandQuality(Data):
             median_mm=data["median_mm"],
             p95_mm=data["p95_mm"],
             maximum_mm=data["maximum_mm"],
+            sample_count=data["sample_count"],
         )
 
 
 @dataclass()
 class EyeInHandCalibration(Data):
     config: EyeInHandConfig
-    sample_count: int
     result: EyeInHandResult
     quality: EyeInHandQuality
 
@@ -112,7 +114,6 @@ class EyeInHandCalibration(Data):
     def __data__(self) -> dict:
         return {
             "config": self.config,
-            "sample_count": self.sample_count,
             "result": self.result,
             "quality": self.quality,
         }
@@ -121,14 +122,13 @@ class EyeInHandCalibration(Data):
     def __from_data__(cls, data: dict) -> Self:
         return cls(
             config=data["config"],
-            sample_count=data["sample_count"],
             result=data["result"],
             quality=data["quality"],
         )
 
     def info(self):
         return f"""
-Sample count: {self.sample_count}
+Sample count: {self.quality.sample_count}
 Method: {self.result.method.name}
 Target consistency RMS: {self.quality.rms_mm:.2f} mm
 Target consistency p95: {self.quality.p95_mm:.2f} mm
@@ -233,6 +233,7 @@ def eye_in_hand_quality(
         median_mm=float(np.median(errors) * 1000),
         p95_mm=float(np.percentile(errors, 95) * 1000),
         maximum_mm=float(errors.max() * 1000),
+        sample_count=sample_count,
     )
 
 
@@ -252,4 +253,4 @@ def calibrate_eye_in_hand_from_bag(
     result = calibrate_eye_in_hand(samples, method=config.method)
     quality = eye_in_hand_quality(observations, result)
 
-    return EyeInHandCalibration(config, len(samples), result, quality)
+    return EyeInHandCalibration(config, result, quality)

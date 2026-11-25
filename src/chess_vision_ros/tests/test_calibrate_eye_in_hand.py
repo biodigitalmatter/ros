@@ -21,6 +21,7 @@ def test_calibration_compas_json_roundtrip() -> None:
         method=HandEyeMethod.PARK,
     )
     quality = EyeInHandQuality(
+        sample_count=12,
         target_center_m=(0.4, 0.5, 0.6),
         target_std_mm=(1.0, 2.0, 3.0),
         rms_mm=4.0,
@@ -31,14 +32,13 @@ def test_calibration_compas_json_roundtrip() -> None:
 
     calibration = EyeInHandCalibration(
         config=EyeInHandConfig(method=HandEyeMethod.PARK),
-        sample_count=12,
         result=result,
         quality=quality,
     )
     loaded = EyeInHandCalibration.from_jsonstring(calibration.to_jsonstring())
 
     assert loaded.config == calibration.config
-    assert loaded.sample_count == 12
+    assert loaded.quality.sample_count == 12
     assert loaded.result.method is HandEyeMethod.PARK
     assert np.allclose(loaded.result.cam2gripper.matrix, transformation.matrix)
     assert loaded.quality == quality
