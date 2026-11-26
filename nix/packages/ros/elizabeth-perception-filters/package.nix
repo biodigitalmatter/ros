@@ -6,6 +6,7 @@
   python3Packages,
   rclpy,
   sensor-msgs,
+  test-support,
 }:
 buildRosPackage {
   pname = "ros-jazzy-elizabeth-perception_filters";
@@ -21,7 +22,7 @@ buildRosPackage {
     sensor-msgs
   ];
   passthru.workspacePackages = {
-    inherit launch-pytest;
+    inherit launch-pytest test-support;
   };
   nativeCheckInputs = [ python3Packages.pytest ];
   meta = {

@@ -2,6 +2,8 @@ from pathlib import Path
 
 import pytest
 
+pytest_plugins = ("test_support.pytest_plugin",)
+
 
 @pytest.fixture(scope="session")
 def fixture_dir() -> Path:

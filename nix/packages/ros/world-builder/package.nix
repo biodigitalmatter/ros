@@ -30,6 +30,7 @@
   ament-cmake-clang-format,
   ament-cmake-gtest,
   ament-cmake-pytest,
+  test-support,
 }:
 buildRosPackage {
   pname = "ros-jazzy-world-builder";
@@ -73,6 +74,7 @@ buildRosPackage {
       ament-cmake-clang-format
       ament-cmake-gtest
       ament-cmake-pytest
+      test-support
       ;
   };
 

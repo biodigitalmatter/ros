@@ -13,6 +13,7 @@
   elizabeth-perception,
   elizabeth-perception-filters,
   material-vision,
+  test-support,
   world-builder,
 
   # shellPackages
@@ -50,6 +51,7 @@
       elizabeth-perception
       elizabeth-perception-filters
       material-vision
+      test-support
       world-builder
       ;
   };

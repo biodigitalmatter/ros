@@ -19,6 +19,7 @@
   sensor-msgs,
   tf2-msgs,
   tf2-ros,
+  test-support,
 }:
 buildRosPackage {
   pname = "ros-jazzy-chess-vision-ros";
@@ -50,6 +51,7 @@ buildRosPackage {
       launch-pytest
       launch-testing
       launch-testing-ros
+      test-support
       ;
   };
   nativeCheckInputs = [

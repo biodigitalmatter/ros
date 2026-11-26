@@ -45,7 +45,7 @@ def test_filters_16uc1(ros_node) -> None:
     received: list[Image] = []
 
     pub = ros_node.create_publisher(Image, "image_rect_raw", 10)
-    _ = ros_node.create_subscription(
+    subscription = ros_node.create_subscription(
         Image,
         "image_rect_filtered",
         lambda msg: received.append(msg),
@@ -68,18 +68,20 @@ def test_filters_16uc1(ros_node) -> None:
     while time.monotonic() < deadline:
         rclpy.spin_once(ros_node, timeout_sec=0.1)
 
-        if pub.get_subscription_count() > 0:
+        if pub.get_subscription_count() > 0 and subscription.get_publisher_count() > 0:
             break
 
     assert pub.get_subscription_count() > 0, (
         "depth_image_filter_node did not subscribe to image_rect_raw"
     )
-
-    pub.publish(msg)
+    assert subscription.get_publisher_count() > 0, (
+        "depth_image_filter_node did not publish image_rect_filtered"
+    )
 
     deadline = time.monotonic() + 5.0
 
     while time.monotonic() < deadline:
+        pub.publish(msg)
         rclpy.spin_once(ros_node, timeout_sec=0.1)
         if received:
             break
