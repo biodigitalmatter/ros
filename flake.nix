@@ -253,7 +253,6 @@
                 openvdb = pyFinal.callPackage ./nix/packages/openvdb/python.nix {
                   inherit (final) openvdb;
                 };
-                trail-seekers = pyFinal.callPackage ./nix/packages/trail-seekers/package.nix { };
               })
             ];
           };
@@ -454,7 +453,6 @@
               open3d-python-cuda = pkgs.python3.pkgs.open3d.override {
                 withCuda = true;
               };
-              trail-seekers = pkgs.python3.pkgs.trail-seekers;
             };
 
             treefmt = {
