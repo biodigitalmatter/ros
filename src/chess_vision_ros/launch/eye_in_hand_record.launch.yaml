@@ -17,9 +17,9 @@ launch:
   - arg:
       name: bag_path
       default: eye_in_hand_calibration
-  - arg:
-      name: record_images
-      default: "true"
+  - let:
+      name: topics_str
+      value: /tf /tf_static $(var camera_namespace)/color/camera_info $(var camera_namespace)/color/charuco_markers $(var camera_namespace)/color/charuco_detection
   - include:
       file: $(find-pkg-share chess_vision_ros)/launch/charuco_tracker.launch.yaml
       arg:
@@ -38,4 +38,4 @@ launch:
         - name: child_frame_id
           value: $(var target_frame)
   - executable:
-      cmd: ros2 bag record --output $(var bag_path) /tf /tf_static $(var camera_namespace)/color/camera_info $(if $(var record_images) $(var camera_namespace)/color/charuco_markers) $(var camera_namespace)/color/charuco_detection
+      cmd: ros2 bag record --output $(var bag_path) --topics $(var topics_str)
