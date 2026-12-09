@@ -20,6 +20,11 @@ buildRosPackage {
 
   buildType = "ament_python";
   nativeBuildInputs = [ ament-cmake ];
+  propagatedBuildInputs = [
+    (python3Packages.open3d.override {
+      withCuda = true;
+    })
+  ];
   passthru.workspacePackages = {
     inherit
       depth-image-proc
@@ -31,10 +36,6 @@ buildRosPackage {
       tf2-ros
       industrial-reconstruction
       ;
-
-    python-open3d = python3Packages.open3d.override {
-      withCuda = true;
-    };
   };
   nativeCheckInputs = [
     python3Packages.pytest
