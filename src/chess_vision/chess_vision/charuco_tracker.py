@@ -99,10 +99,16 @@ class ChArUcoTracker:
         if hasattr(self.board.board, "matchImagePoints"):
             return self.board.board.matchImagePoints(charuco_corners, charuco_ids)
 
-        # opencv 4.6
-        object_points = np.asarray(
-            self.board.board.chessboard_corners, dtype=np.float32
-        )[charuco_ids.flatten()]
+        # OpenCV 4.6 and some newer Python bindings expose this property
+        # with different names.
+        if hasattr(self.board.board, "chessboard_corners"):
+            chessboard_corners = self.board.board.chessboard_corners
+        else:
+            chessboard_corners = self.board.board.chessboardCorners
+
+        object_points = np.asarray(chessboard_corners, dtype=np.float32)[
+            charuco_ids.flatten()
+        ]
 
         image_points = np.asarray(
             charuco_corners,
