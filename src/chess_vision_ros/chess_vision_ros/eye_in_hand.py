@@ -7,7 +7,7 @@ import numpy as np
 from chess_vision_ros_interfaces.msg import CharucoDetection as CharucoDetectionMsg
 from compas.data import Data
 from compas.geometry import Transformation
-from tf2_ros import ExtrapolationException  # ty:ignore[unresolved-import]
+from tf2_ros import ExtrapolationException  # ty:ignore[import-not-found]
 
 from chess_vision.eye_in_hand import (
     EyeInHandResult,
