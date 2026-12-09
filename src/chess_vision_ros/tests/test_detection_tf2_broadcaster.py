@@ -27,8 +27,8 @@ from chess_vision_ros.conversions import (
 CHILD_FRAME_ID = "charuco_detection"
 
 
-@launch_pytest.fixture
-def generate_test_description():
+@launch_pytest.fixture(scope="module")
+def launch_description():
     return launch.LaunchDescription(
         [
             launch_ros.actions.Node(
@@ -150,7 +150,7 @@ def ros_node(request) -> typing.Iterator[DetectionTf2BroadcasterTestNode]:
 
 
 @pytest.mark.filterwarnings("ignore:There is no current event loop")
-@pytest.mark.launch(fixture=generate_test_description)
+@pytest.mark.launch(fixture=launch_description)
 def test_check_detection_tf_broadcasted(ros_node):
 
     ros_node.wait_for_broadcaster()

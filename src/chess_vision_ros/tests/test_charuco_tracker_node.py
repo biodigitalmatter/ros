@@ -19,7 +19,10 @@ from sensor_msgs.msg import Image
 
 
 @launch_pytest.fixture
-def generate_test_description(charuco_rosbag_path: Path, sample_camera_info_path: Path):
+def launch_description():
+    fixture_dir = Path(__file__).parent / "fixtures"
+    charuco_rosbag_path = fixture_dir / "charuco_rosbag"
+    sample_camera_info_path = fixture_dir / "sample_camera_info.json"
     nodes = [
         launch_ros.actions.Node(
             package="chess_vision_ros",
@@ -133,7 +136,7 @@ def ros_node(request) -> typing.Iterator[TrackerOutputSubscriber]:
 
 
 # https://github.com/ros2/launch/blob/jazzy/launch_pytest/test/launch_pytest/examples/check_node_msgs.py
-@pytest.mark.launch(fixture=generate_test_description)
+@pytest.mark.launch(fixture=launch_description)
 @pytest.mark.skipif("CI" in os.environ, reason="Does not have bagfile")
 @pytest.mark.filterwarnings("ignore:There is no current event loop")
 def test_check_if_msgs_published(ros_node):
